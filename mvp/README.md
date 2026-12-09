@@ -100,7 +100,7 @@ python3 test_mvp.py
 Expected result:
 
 ```text
-Ran 5 tests in ...
+Ran 6 tests in ...
 OK
 ```
 
@@ -110,7 +110,8 @@ What the test does:
 - Uses a real Arabic user message and a real Arabic assistant reply (with an embedded code block).
 - Checks the exact verified shapes: `text` for user messages, `content[]` for assistant messages, `outcome` for idle.
 - Checks cursor pagination and confirms that `order` is **not** sent with a cursor.
-- Checks `dir="auto"` per message body, the Arabic font stack, and LTR code-block markup.
+- Checks `dir="auto"` and `text-align: start` per line block, the Arabic font stack, and LTR code-block markup.
+- Checks that an English-first message with Arabic colon/period/bullet lines is split into per-line direction blocks and keeps its code fence LTR.
 - Checks that the temporary test password is not exposed by any viewer endpoint.
 - Checks the read-only `POST` rejection and the loopback `Host` check.
 
@@ -118,9 +119,9 @@ The test never contacts the real OpenCode service and uses no real password or p
 
 ## What was verified on this machine
 
-- `python3 test_mvp.py` passes all 5 tests.
+- `python3 test_mvp.py` passes all 6 tests.
 - The viewer was also smoke-tested against the live service on `127.0.0.1:49374`: `GET /api/sessions` returned 19 sessions with the expected shape.
-- Actual visual browser rendering was **not** verified in this headless environment. The HTML/JS is served correctly, but open the page in a desktop browser to confirm the visual result.
+- The viewer was visually checked by the user in a browser on 2026-12-09; no errors were reported. The automated tests still run headless and check the HTML/JS contract, not pixel rendering.
 - Windows was not tested.
 
 ## Security notes

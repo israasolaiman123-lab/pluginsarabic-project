@@ -64,7 +64,8 @@ OK
 ### Additional verified checks
 
 - The viewer was smoke-tested against the live service on `127.0.0.1:49374`: `GET /api/sessions` returned 19 sessions with the expected shape.
-- Linux checks in `linux-checks.md` verified 4(a) snapshot reads, 4(b) live SSE events, and the print-only part of 4(g). Actual browser launch remains unverified.
+- The viewer was visually checked by the user in a browser on 2026-12-09; no errors were reported.
+- Linux checks in `linux-checks.md` verified 4(a) snapshot reads, 4(b) live SSE events, and the print-only part of 4(g). The Linux 4(g) browser-launch check remains unverified; the MVP viewer was checked separately as noted above.
 
 ## Known limits
 
@@ -74,7 +75,7 @@ OK
 - Only text content is displayed. Other assistant `content[]` entries are shown as a muted “omitted in this MVP” note.
 - Fenced code blocks (triple backticks) are rendered LTR; other Markdown is shown as plain text.
 - Polling is every 3 seconds, so updates can be up to 3 seconds late. `session.idle` is not used.
-- Actual visual browser rendering was not verified in this headless environment; the HTML/JS was served and its contract tested.
+- Visual rendering is verified manually, not by the automated tests; the automated tests cover the HTML/JS contract.
 - The live-service smoke test covered session listing; the full viewer path, including messages, is covered by the deterministic tests with a fake upstream.
 - The viewer binds to loopback only; remote use requires SSH port forwarding.
 
