@@ -1,5 +1,7 @@
 # OpenCode Arabic/RTL Viewer
 
+[![tests](https://github.com/israasolaiman123-lab/pluginsarabic-project/actions/workflows/tests.yml/badge.svg)](https://github.com/israasolaiman123-lab/pluginsarabic-project/actions/workflows/tests.yml)
+
 A local, read-only browser companion for OpenCode v2.4.3 on Linux. It reads OpenCode session snapshots over the verified HTTP API and displays session messages in a browser page, giving Arabic and mixed Arabic/English content a browser rendering path with native bidi layout. The repository contains the planning and verification documents and the working MVP under `mvp/`.
 
 ## How to run
@@ -49,6 +51,8 @@ From the repository root:
 cd pluginsarabic-project/mvp
 python3 test_mvp.py
 ```
+
+GitHub Actions runs the same 6 tests on every push and pull request: [tests workflow](https://github.com/israasolaiman123-lab/pluginsarabic-project/actions/workflows/tests.yml).
 
 ## Verified results
 
