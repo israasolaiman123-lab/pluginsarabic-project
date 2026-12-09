@@ -126,6 +126,8 @@ The test never contacts the real OpenCode service and uses no real password or p
 - The viewer was visually checked by the user in a browser on 2026-12-09; no errors were reported. The automated tests still run headless and check the HTML/JS contract, not pixel rendering.
 - Windows was not tested.
 
+See [`../docs/compatibility.md`](../docs/compatibility.md) for the verified API behavior and open items.
+
 ## Security notes
 
 - Listens on `127.0.0.1` only.

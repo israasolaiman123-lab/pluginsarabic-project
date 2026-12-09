@@ -63,6 +63,8 @@ python3 test_mvp.py
 - The viewer was visually checked by the user in a browser on 2026-12-09; no errors were reported.
 - Linux checks verified 4(a) snapshot reads, 4(b) live SSE events, and the print-only part of 4(g). The Linux 4(g) browser-launch check remains unverified; the MVP viewer was checked separately as noted above.
 
+For the verified API behavior and remaining compatibility items, see [`docs/compatibility.md`](docs/compatibility.md).
+
 ## Known limits
 
 - Verified only on Linux with OpenCode `v2.4.3`; Windows was not tested.
