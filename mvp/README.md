@@ -27,7 +27,8 @@ opencode --version
 ## Run it
 
 ```bash
-cd ~/pluginsarabic-project/mvp
+git clone https://github.com/israasolaiman123-lab/pluginsarabic-project.git
+cd pluginsarabic-project/mvp
 python3 server.py
 ```
 
@@ -92,8 +93,9 @@ python3 server.py [--port PORT] [--state-file PATH] [--pair-url URL]
 
 ## Test it
 
+From the `mvp/` directory:
+
 ```bash
-cd ~/pluginsarabic-project/mvp
 python3 test_mvp.py
 ```
 

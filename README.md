@@ -11,7 +11,8 @@ Requirements:
 - OpenCode v2.4.3 running, normally on `127.0.0.1`
 
 ```bash
-cd ~/pluginsarabic-project/mvp
+git clone https://github.com/israasolaiman123-lab/pluginsarabic-project.git
+cd pluginsarabic-project/mvp
 python3 server.py
 ```
 
@@ -42,8 +43,10 @@ The printed link is single-use and expires in 5 minutes. Do not save it in a fil
 
 Run the tests with:
 
+From the repository root:
+
 ```bash
-cd ~/pluginsarabic-project/mvp
+cd pluginsarabic-project/mvp
 python3 test_mvp.py
 ```
 
