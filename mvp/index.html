@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>OpenCode Arabic Viewer</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --text: #1b1f24;
+    --muted: #5c6670;
+    --border: #d8dde3;
+    --accent: #0b6bcb;
+    --accent-soft: #e8f1fb;
+    --user: #eef7ee;
+    --user-border: #b9d8b9;
+    --error: #a4262c;
+    --error-soft: #fdecec;
+    --code-bg: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181d;
+      --panel: #1c2229;
+      --text: #e8edf2;
+      --muted: #a3afba;
+      --border: #333d47;
+      --accent: #6cb2ff;
+      --accent-soft: #1d2f43;
+      --user: #1c2b1e;
+      --user-border: #355b39;
+      --error: #ff9a9a;
+      --error-soft: #3a1d1f;
+      --code-bg: #11161b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.9rem 1.1rem;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: 0.01em; }
+  h2 { margin: 0; font-size: 0.95rem; font-weight: 650; }
+  #status { color: var(--muted); font-size: 0.85rem; }
+  #status.error { color: var(--error); }
+  main {
+    display: grid;
+    grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    height: calc(100% - 3.25rem);
+  }
+  aside, #conversation {
+    min-height: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .pane-head {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .pane-head .meta { color: var(--muted); font-size: 0.78rem; }
+  button {
+    font: inherit;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    padding: 0.25rem 0.6rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #sessions {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+    overflow-y: auto;
+    flex: 1;
+  }
+  #sessions li { margin: 0 0 0.3rem; }
+  .session-button {
+    display: block;
+    width: 100%;
+    text-align: start;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    background: transparent;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .session-button:hover { background: var(--accent-soft); border-color: var(--border); }
+  .session-button[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .session-title {
+    display: block;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .session-sub { display: block; color: var(--muted); font-size: 0.75rem; }
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .empty { color: var(--muted); padding: 1rem 0.25rem; }
+  .msg {
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    padding: 0.55rem 0.7rem;
+    background: var(--bg);
+  }
+  .msg[data-type="user"] { background: var(--user); border-color: var(--user-border); }
+  .msg[data-type="idle"] { background: transparent; border-style: dashed; }
+  .msg-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-bottom: 0.2rem;
+    color: var(--muted);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .msg-meta .role { font-weight: 700; color: var(--text); }
+  .msg-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg-body .text-line {
+    white-space: pre-wrap;
+    text-align: start;
+    min-height: 1.65em;
+  }
+  .msg-body .note { color: var(--muted); font-style: italic; font-size: 0.85rem; }
+  .msg-body pre {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+    white-space: pre;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+    padding: 0.6rem 0.7rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .msg-body code { font-family: inherit; }
+  .msg-body pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--muted);
+    font-size: 0.7rem;
+    text-align: left;
+  }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 30vh minmax(0, 1fr); height: auto; }
+    aside { max-height: 32vh; }
+    #conversation { min-height: 55vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>OpenCode Arabic Viewer</h1>
+  <div id="status" role="status" aria-live="polite">Starting…</div>
+</header>
+<main>
+  <aside aria-label="Sessions">
+    <div class="pane-head">
+      <h2>Sessions</h2>
+      <button id="refresh-sessions" type="button">Refresh</button>
+    </div>
+    <ul id="sessions"></ul>
+  </aside>
+  <section id="conversation" aria-label="Messages">
+    <div class="pane-head">
+      <div>
+        <h2 id="session-title">Messages</h2>
+        <div class="meta" id="session-meta">Select a session</div>
+      </div>
+      <button id="refresh-messages" type="button" disabled>Refresh</button>
+    </div>
+    <div id="messages" aria-live="polite">
+      <p class="empty">Select a session to read its messages.</p>
+    </div>
+  </section>
+</main>
+<noscript><p style="padding:1rem">This viewer needs JavaScript.</p></noscript>
+<script>
+(() => {
+  "use strict";
+
+  const POLL_MS = 3000;
+  const SESSION_LIST_MS = 10000;
+  const MAX_RENDERED_MESSAGES = 500;
+
+  const state = {
+    current: null,
+    sessions: [],
+    lastRendered: "",
+    messagesLoading: false,
+    sessionsLoading: false,
+  };
+
+  const el = {
+    status: document.getElementById("status"),
+    sessions: document.getElementById("sessions"),
+    messages: document.getElementById("messages"),
+    sessionTitle: document.getElementById("session-title"),
+    sessionMeta: document.getElementById("session-meta"),
+    refreshSessions: document.getElementById("refresh-sessions"),
+    refreshMessages: document.getElementById("refresh-messages"),
+  };
+
+  function setStatus(text, isError) {
+    el.status.textContent = text;
+    el.status.classList.toggle("error", Boolean(isError));
+  }
+
+  function formatTime(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  async function getJson(path) {
+    const response = await fetch(path, { cache: "no-store", headers: { Accept: "application/json" } });
+    let payload = null;
+    try { payload = await response.json(); } catch (_) { /* handled below */ }
+    if (!response.ok) {
+      const message = payload && typeof payload.error === "string" ? payload.error : `HTTP ${response.status}`;
+      throw new Error(message);
+    }
+    return payload;
+  }
+
+  function renderSessions() {
+    el.sessions.replaceChildren();
+    if (state.sessions.length === 0) {
+      const item = document.createElement("li");
+      item.className = "empty";
+      item.textContent = "No sessions found.";
+      el.sessions.appendChild(item);
+      return;
+    }
+    for (const session of state.sessions) {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "session-button";
+      button.dataset.sessionId = session.id;
+      button.setAttribute("aria-current", String(session.id === state.current));
+      button.appendChild(make("span", "session-title", session.title || "(untitled)"));
+      const bits = [];
+      if (session.time && session.time.updated) bits.push("updated " + formatTime(session.time.updated));
+      bits.push(session.id);
+      button.appendChild(make("span", "session-sub", bits.join(" · ")));
+      button.addEventListener("click", () => openSession(session.id));
+      item.appendChild(button);
+      el.sessions.appendChild(item);
+    }
+  }
+
+  async function loadSessions() {
+    if (state.sessionsLoading) return;
+    state.sessionsLoading = true;
+    try {
+      const payload = await getJson("/api/sessions");
+      state.sessions = Array.isArray(payload.data) ? payload.data : [];
+      renderSessions();
+      if (!state.current && state.sessions.length > 0) {
+        await openSession(state.sessions[0].id);
+      }
+    } catch (error) {
+      setStatus("Could not load sessions: " + error.message, true);
+    } finally {
+      state.sessionsLoading = false;
+    }
+  }
+
+  function appendRichText(parent, text) {
+    // Render fenced code blocks LTR; everything else stays in the message direction.
+    const parts = String(text).split("```");
+    parts.forEach((part, index) => {
+      if (part === "") return;
+      if (index % 2 === 1) {
+        const newline = part.indexOf("\n");
+        let language = "";
+        let code = part;
+        if (newline !== -1) {
+          const candidate = part.slice(0, newline).trim();
+          if (/^[A-Za-z0-9_+.#-]{0,24}$/.test(candidate)) {
+            language = candidate;
+            code = part.slice(newline + 1);
+          }
+        }
+        const pre = document.createElement("pre");
+        pre.dir = "ltr";
+        if (language) pre.dataset.lang = language;
+        const codeEl = document.createElement("code");
+        codeEl.textContent = code.replace(/\n$/, "");
+        pre.appendChild(codeEl);
+        parent.appendChild(pre);
+      } else {
+        // Each line gets its own direction, so an English/code prefix cannot
+        // force the following Arabic lines to be LTR.
+        for (const line of String(part).split(/\r?\n/)) {
+          const block = make("div", "text-line", line);
+          block.dir = "auto";
+          parent.appendChild(block);
+        }
+      }
+    });
+  }
+
+  function renderMessage(message) {
+    const type = typeof message.type === "string" ? message.type : "unknown";
+    const article = document.createElement("article");
+    article.className = "msg";
+    article.dataset.type = type;
+
+    const meta = make("div", "msg-meta");
+    const role = type === "user" ? "You" : type === "assistant" ? "Assistant" : type === "idle" ? "Idle" : type;
+    meta.appendChild(make("span", "role", role));
+    const stamp = formatTime(message.time && (message.time.completed || message.time.created));
+    if (stamp) meta.appendChild(make("span", "", stamp));
+    article.appendChild(meta);
+
+    const body = make("div", "msg-body");
+    body.dir = "auto"; // per-message direction: Arabic and mixed text resolve naturally
+
+    if (type === "user") {
+      if (typeof message.text === "string" && message.text) appendRichText(body, message.text);
+    } else if (type === "assistant") {
+      const content = Array.isArray(message.content) ? message.content : [];
+      for (const entry of content) {
+        if (entry && entry.type === "text" && typeof entry.text === "string") {
+          appendRichText(body, entry.text);
+        } else if (entry && typeof entry.type === "string") {
+          body.appendChild(make("div", "note", `[${entry.type} content omitted in this MVP]`));
+        }
+      }
+    } else if (type === "idle") {
+      const outcome = typeof message.outcome === "string" ? message.outcome : "idle";
+      body.appendChild(make("div", "note", "Turn finished: " + outcome));
+    } else {
+      const summary = typeof message.text === "string" && message.text ? message.text : `[${type} message]`;
+      body.appendChild(make("div", "note", summary));
+    }
+
+    if (body.childNodes.length === 0) {
+      body.appendChild(make("div", "note", "[no displayable text in this message]"));
+    }
+    article.appendChild(body);
+    return article;
+  }
+
+  function isNearBottom() {
+    return el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight <= 80;
+  }
+
+  function renderMessages(messages, forceScroll) {
+    const visible = messages.slice(-MAX_RENDERED_MESSAGES);
+    const wasNearBottom = isNearBottom();
+    el.messages.replaceChildren();
+    if (visible.length === 0) {
+      el.messages.appendChild(make("p", "empty", "This session has no messages yet."));
+      return;
+    }
+    for (const message of visible) {
+      if (message && typeof message === "object") el.messages.appendChild(renderMessage(message));
+    }
+    if (forceScroll || wasNearBottom) {
+      el.messages.scrollTop = el.messages.scrollHeight;
+    }
+  }
+
+  async function loadMessages() {
+    if (!state.current || state.messagesLoading) return;
+    state.messagesLoading = true;
+    try {
+      const payload = await getJson("/api/session/" + encodeURIComponent(state.current));
+      const messages = Array.isArray(payload.data) ? payload.data : [];
+      const fingerprint = JSON.stringify(messages);
+      if (fingerprint !== state.lastRendered) {
+        const firstRender = state.lastRendered === "";
+        state.lastRendered = fingerprint;
+        renderMessages(messages, firstRender);
+      }
+      el.sessionMeta.textContent = `${messages.length} messages · updated ${formatTime(Date.now())} · polling every ${POLL_MS / 1000}s`;
+      setStatus("Connected · read-only", false);
+    } catch (error) {
+      setStatus("Could not load messages: " + error.message, true);
+    } finally {
+      state.messagesLoading = false;
+    }
+  }
+
+  async function openSession(sessionId) {
+    if (state.current === sessionId) return;
+    state.current = sessionId;
+    state.lastRendered = "";
+    const session = state.sessions.find((item) => item.id === sessionId);
+    el.sessionTitle.textContent = session ? session.title || "(untitled)" : "Messages";
+    el.sessionMeta.textContent = sessionId;
+    el.refreshMessages.disabled = false;
+    el.messages.replaceChildren(make("p", "empty", "Loading…"));
+    renderSessions();
+    await loadMessages();
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      document.getElementById("conversation").scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  el.refreshSessions.addEventListener("click", loadSessions);
+  el.refreshMessages.addEventListener("click", loadMessages);
+
+  loadSessions();
+  setInterval(loadSessions, SESSION_LIST_MS);
+  setInterval(() => { if (!document.hidden) loadMessages(); }, POLL_MS);
+})();
+</script>
+</body>
+</html>

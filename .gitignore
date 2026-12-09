@@ -1,0 +1,26 @@
+# Secrets and credentials
+.env
+.env.*
+*.secret
+secrets/
+*.pem
+*.key
+
+# OpenCode service registration and local state
+service.json
+**/service.json
+*.state
+*.state.json
+*.pid
+*.sock
+state/
+.local/
+
+# Logs and Python caches
+*.log
+logs/
+__pycache__/
+*.py[cod]
+
+# Local backups of the plan
+*.backup.md
